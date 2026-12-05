@@ -9,23 +9,20 @@ Run:  python -m src.hedge.run_baseline
 from __future__ import annotations
 
 import json
-import pathlib
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from src.config import HORIZONS, ROOT, WINDOWS, load_prices
+
 from .engine import changes, estimate_hedge_ratio, hedge_effectiveness
 from .rolling import rolling_out_of_sample, summarize
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-HORIZONS = {"1 week": 5, "1 month": 21, "1 quarter": 63}
-WINDOWS = {"10 years": 2520, "3 years": 756}   # 10 years is the proposal's main window, 3 years a sensitivity
-
 
 def main():
-    px = pd.read_csv(ROOT / "data" / "processed" / "daily_prices.csv", index_col="date", parse_dates=True)
+    px = load_prices()
     end = px.index.max()
     ins, oos_rows, paths = [], [], {}
     for name, hz in HORIZONS.items():

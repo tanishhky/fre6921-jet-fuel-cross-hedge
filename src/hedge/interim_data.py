@@ -18,10 +18,10 @@ import urllib.request
 
 import pandas as pd
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+from src.config import PRICES, SAMPLE_END, SPLICE
+
 EIA = "https://www.eia.gov/dnav/pet/hist_xls/{}d.xls"
 JET, HO = "EER_EPJK_PF4_RGC_DPG", "EER_EPD2F_PE1_Y35NY_DPG"
-SPLICE = pd.Timestamp("2024-04-05")
 
 
 def eia_series(sid: str) -> pd.Series:
@@ -39,7 +39,7 @@ def yahoo_front() -> pd.Series:
     return h.astype(float)
 
 
-def build(out: pathlib.Path = ROOT / "data" / "processed" / "daily_prices.csv") -> pd.DataFrame:
+def build(out: pathlib.Path = PRICES) -> pd.DataFrame:
     jet, ho_eia, ho_yf = eia_series(JET), eia_series(HO), yahoo_front()
     overlap = pd.concat([ho_eia, ho_yf], axis=1, join="inner").loc[:SPLICE]
     overlap.columns = ["eia", "yahoo"]
@@ -48,7 +48,7 @@ def build(out: pathlib.Path = ROOT / "data" / "processed" / "daily_prices.csv") 
     ho = pd.concat([ho_eia.loc[:SPLICE], ho_yf.loc[ho_yf.index > SPLICE]])
     src = pd.Series("EIA", index=ho.index).where(ho.index <= SPLICE, "Yahoo HO=F")
     df = pd.concat([jet.rename("jet"), ho.rename("ho"), src.rename("ho_source")], axis=1, join="inner").dropna()
-    df = df[df.index.dayofweek < 5]
+    df = df[df.index.dayofweek < 5].loc[:SAMPLE_END]
     df.index.name = "date"
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(out)
