@@ -57,7 +57,6 @@ def load_raw() -> dict[str, pd.Series]:
         "tbill": cached(TBILL, lambda: fred_series(TBILL)),
     }
 
-
 # ---------- [I WRITE] ----------
 
 def roll_flags(index: pd.DatetimeIndex) -> pd.Series:
@@ -70,7 +69,9 @@ def roll_flags(index: pd.DatetimeIndex) -> pd.Series:
 
 def roll_adjust(f1: pd.Series, f2: pd.Series, roll_day: pd.Series) -> pd.Series:
     """Contract 1 minus the running sum of all roll gaps so far (built on the EIA contract 1 and 2 dates)."""
-    raise NotImplementedError  # Tianze
+    gap = (f2.shift(1) - f1.shift(1)).where(roll_day, 0)
+    total = gap.cumsum()
+    return f1 - total
 
 
 # ---------- build ----------
@@ -78,13 +79,26 @@ def roll_adjust(f1: pd.Series, f2: pd.Series, roll_day: pd.Series) -> pd.Series:
 def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     raw = load_raw()
 
-    # TODO (Tianze): build daily_prices with columns
-    #   jet, ho, ho_source, roll_day, roll_gap, ho_adj, post2013   (index: date)
-    # and curve with columns f1, f2, f4, tbill (January 1994 to SPLICE).
-    # Uses SPLICE, ULSD_START, SAMPLE_END from src.config. Weekdays only (day_of_week < 5).
-    daily = ...
-    curve = ...
+    f1, f2, f4, yahoo = raw["f1"], raw["f2"], raw["f4"], raw["yahoo"]
+    ho = pd.concat([f1.loc[:SPLICE], yahoo.loc[yahoo.index > SPLICE]])
+    ho_source = pd.Series("EIA", index=ho.index).where(ho.index <= SPLICE, "Yahoo HO=F")
 
+    c12 = pd.concat([f1, f2], axis=1, join="inner").dropna()
+    c12.columns = ["f1", "f2"]
+    roll = roll_flags(c12.index)
+    roll_gap = (c12["f2"].shift(1) - c12["f1"].shift(1)).where(roll)
+    ho_adj = roll_adjust(c12["f1"], c12["f2"], roll)
+
+    daily = pd.concat([raw["jet"].rename("jet"), ho.rename("ho"), ho_source.rename("ho_source")],
+                      axis=1, join="inner").dropna()
+    daily = daily[daily.index.day_of_week < 5].loc[:SAMPLE_END]
+    daily["roll_day"] = roll_flags(daily.index)
+    daily["roll_gap"] = roll_gap.reindex(daily.index)
+    daily["ho_adj"] = ho_adj.reindex(daily.index)
+    daily["post2013"] = daily.index >= ULSD_START
+
+    curve = pd.concat([f1.rename("f1"), f2.rename("f2"), f4.rename("f4"), raw["tbill"].rename("tbill")],
+                      axis=1, join="inner").loc["1994-01-01":SPLICE]
     write(daily, curve)
     return daily, curve
 
