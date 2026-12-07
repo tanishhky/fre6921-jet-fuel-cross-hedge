@@ -35,7 +35,14 @@ python -m src.hedge.run_effectiveness        # hedge effectiveness: quoted vs ro
 python -m src.hedge.run_regimes              # hedge ratios by convenience-yield regime (about 20 s)
 pytest -q                                    # data tests, engine tests and the no-lookahead tests
 ```
-<!-- scenario, Excel and demo commands go here -->
+
+Scenarios, Excel cross-check and demo (Rohit), after the steps above:
+```bash
+python -m src.scenarios.run                  # results/scenarios_by_*.csv, figures/margin_paths.png and fuel_bill.png
+python -m src.scenarios.excel_export         # excel/hedge_ratio_check_prices.csv and hedge_ratio_check.xlsx
+jupyter notebook notebooks/demo.ipynb        # live demo: run all cells, change an input in cell 2, rerun (about 20 s)
+```
+Margin levels and their sources are in `docs/margins.md`.
 
 `src/hedge/interim_data.py` was the stopgap data build used for the revised proposal. `src/data/build.py` replaces it and only borrows its download helpers, so don't run it on its own: it would overwrite daily_prices.csv without ho_adj.
 Delete `data/raw/` to download fresh data; the sample is cut at `SAMPLE_END` in `src/config.py`.
@@ -76,3 +83,9 @@ Delete `data/raw/` to download fresh data; the sample is cut at `SAMPLE_END` in 
 | `results/regime_in_sample.csv` | h*, s.e., R squared in the low, middle and high third of the convenience yield, 1994 to 2024 (descriptive) | `src/hedge/run_regimes.py` | Tanishk |
 | `results/regime_out_of_sample.csv` | out-of-sample variance removed by 1:1, static h* and regime h*, ten-year window; regime minus static with 95% bootstrap interval | `src/hedge/run_regimes.py` | Tanishk |
 | `figures/regime_hedge_ratios.png` | h* by third of the convenience yield, roll-adjusted HO, two standard errors (gal HO per gal jet) | `src/hedge/run_regimes.py` | Tanishk |
+| `results/scenarios_by_quarter.csv` | hedge ratio, contracts, fuel bill and worst cash call ($ million) by quarter for no hedge, 1:1 and h*; initial margin ($ per contract and $ million) and its basis; 2008, 2020, 2022 on ho_adj, 2026 on ho | `src/scenarios/run.py`, `src/scenarios/engine.py` | Rohit |
+| `results/scenarios_by_year.csv` | yearly fuel bill, largest quarterly worst cash call and largest initial margin ($ million) for the three strategies | `src/scenarios/run.py` | Rohit |
+| `figures/margin_paths.png` | cumulative variation margin cash flow on the long HO hedge, one panel per year ($ million) | `src/scenarios/run.py` | Rohit |
+| `figures/fuel_bill.png` | yearly fuel bill under the three strategies ($ million); 2026 Q4 runs to December 1 | `src/scenarios/run.py` | Rohit |
+| `excel/hedge_ratio_check.xlsx` | one window (decision 2025-12-31, 21-day changes, n = 120) recomputed with Excel SLOPE, LINEST and RSQ next to the Python h, s.e. and R squared | `src/scenarios/excel_export.py` | Rohit |
+| `docs/margins.md` | HO initial and maintenance margin levels ($ per contract), sources, retrieval dates and assumptions | manual record, no script | Rohit |
