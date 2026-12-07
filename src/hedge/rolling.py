@@ -13,13 +13,17 @@ from .engine import FUT, SPOT, estimate_hedge_ratio, hedge_effectiveness, hedged
 
 
 def rolling_out_of_sample(prices: pd.DataFrame, horizon: int, window: int, min_changes: int | None = None,
-                          spot: str = SPOT, fut: str = FUT) -> pd.DataFrame:
-    """One row per decision date: the hedge ratio set that day and the change realised over the next horizon."""
+                          spot: str = SPOT, fut: str = FUT, offset: int = 0) -> pd.DataFrame:
+    """One row per decision date: the hedge ratio set that day and the change realised over the next horizon.
+
+    `offset` moves the first decision forward by that many trading days, which shifts the whole grid of
+    decision dates. Running offsets 0 to horizon - 1 covers every possible start day.
+    """
     px = prices[[spot, fut]].dropna()
     dates = px.index
     need = (min_changes or window) * horizon
     rows = []
-    for i in range(need, len(px) - horizon, horizon):
+    for i in range(need + offset, len(px) - horizon, horizon):
         d = dates[i]
         fit = estimate_hedge_ratio(px, d, horizon, window, spot, fut)
         j = i + horizon
