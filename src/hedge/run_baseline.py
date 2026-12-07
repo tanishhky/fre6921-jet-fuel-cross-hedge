@@ -1,7 +1,6 @@
 """Baseline for the revised proposal: no hedge vs one-to-one vs minimum-variance. Owner: Tanishk Yadav.
 
-Reads data/processed/daily_prices.csv (build it with `python -m src.hedge.interim_data`, later with Tianze's
-pipeline) and writes results/baseline_in_sample.csv, results/baseline_out_of_sample.csv and
+Reads data/processed/daily_prices.csv (built by `python -m src.data.build`) and writes results/baseline_in_sample.csv, results/baseline_out_of_sample.csv and
 figures/baseline_rolling_h.png (10-year window).
 
 Run:  python -m src.hedge.run_baseline

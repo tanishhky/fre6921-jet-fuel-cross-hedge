@@ -16,9 +16,10 @@ Owners follow the Task Distribution Matrix in the Initial Proposal. Tick a box o
 - [x] Hedge-ratio engine in `src/`: OLS minimum-variance ratio, hedge effectiveness
 - [x] Rolling out-of-sample framework with an explicit decision date on every data read (no lookahead)
 - [x] Test in `tests/`: add future data, check past hedge ratios are unchanged
-- [ ] Hedge-effectiveness tables by horizon and window, with bootstrap confidence intervals
+- [x] Hedge-effectiveness tables by horizon and window, with bootstrap confidence intervals
 - [x] Baseline for 11/23: no hedge vs 1:1 vs minimum-variance on real data
-- [ ] Revised proposal: Problem Statement, Methodology, feedback table
+- [x] Revised proposal: Problem Statement, Methodology, feedback table
+- [x] Hedge ratios by convenience-yield regime, tested out of sample
 
 ## Tianze Xia: data and diagnostics lead
 - [ ] Download scripts in `src/` for EIA jet fuel, EIA HO and Yahoo HO=F, plus data-access steps in the README

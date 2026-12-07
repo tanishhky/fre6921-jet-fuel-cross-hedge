@@ -24,23 +24,20 @@ pip install -r requirements.txt
 All data are public and are downloaded by running python -m src.data.build (prices and the T-bill rate) and python -m src.diagnostics.convenience_yield (the weekly inventory series), which save the raw files to data/raw/; the data used here were retrieved on December 6, 2026. Daily jet fuel spot prices and the NYMEX heating oil (NY Harbor ULSD) futures prices for contracts 1, 2 and 4 come from the U.S. Energy Information Administration (EIA), as do the weekly distillate fuel oil stocks and product supplied used for the days-of-supply measure. The 3-month Treasury bill rate comes from FRED. EIA's futures series end on April 5, 2024, so after that date the front-month heating oil price is taken from Yahoo Finance (HO=F), and the ho_source column records which source each row uses. Because the second contract is only available from EIA, the roll-adjusted series ho_adj and the futures curve stop on April 5, 2024.
 
 ## How to run
-<!-- other members add their commands here -->
-
-Hedge engine and baseline (Tanishk):
-```bash
-python -m src.hedge.interim_data     # builds data/processed/daily_prices.csv (interim, until the data pipeline lands)
-python -m src.hedge.run_baseline     # results/baseline_*.csv and figures/baseline_rolling_h.png
-pytest -q                            # includes the no-lookahead tests
-```
-
-Data pipeline and diagnostics (Tianze), in this order:
+Everything runs from the repository root, in this order. Each step reads what the steps before it wrote.
 ```bash
 python -m src.data.build                     # data/processed/daily_prices.csv and curve.csv (raw downloads cached in data/raw/)
+python -m src.hedge.run_baseline             # results/baseline_*.csv and figures/baseline_rolling_h.png
 python -m src.diagnostics.basis              # basis and roll-gap tables, figures/basis.png
 python -m src.diagnostics.convenience_yield  # data/processed/convenience_yield.csv, convenience yield and Working curve tables and figures
 python -m src.diagnostics.post2013           # results/post2013.csv
-pytest -q                                    # includes tests/test_data.py
+python -m src.hedge.run_effectiveness        # hedge effectiveness: quoted vs roll-adjusted vs roll days dropped (about 30 s)
+python -m src.hedge.run_regimes              # hedge ratios by convenience-yield regime (about 20 s)
+pytest -q                                    # data tests, engine tests and the no-lookahead tests
 ```
+<!-- scenario, Excel and demo commands go here -->
+
+`src/hedge/interim_data.py` was the stopgap data build used for the revised proposal. `src/data/build.py` replaces it and only borrows its download helpers, so don't run it on its own: it would overwrite daily_prices.csv without ho_adj.
 Delete `data/raw/` to download fresh data; the sample is cut at `SAMPLE_END` in `src/config.py`.
 
 ## Repository layout
@@ -70,3 +67,12 @@ Delete `data/raw/` to download fresh data; the sample is cut at `SAMPLE_END` in 
 | `results/working_curve.csv` | Working-curve fit a, b, c, R squared, number of weeks | `src/diagnostics/convenience_yield.py` | Tianze |
 | `figures/working_curve.png` | convenience yield (per year) vs. distillate days of supply (days) | `src/diagnostics/convenience_yield.py` | Tianze |
 | `results/post2013.csv` | post-2013 hedge ratio h (gal HO per gal jet), s.e., R squared by horizon | `src/diagnostics/post2013.py` | Tianze |
+| `results/baseline_in_sample.csv` | in-sample h* (gal HO per gal jet), s.e., R squared, quoted front month, 1990 to 2026 | `src/hedge/run_baseline.py` | Tanishk |
+| `results/baseline_out_of_sample.csv` | out-of-sample share of variance removed by 1:1 and h*, 10- and 3-year windows, 95% bootstrap intervals | `src/hedge/run_baseline.py` | Tanishk |
+| `figures/baseline_rolling_h.png` | rolling ten-year h* on decision dates (gal HO per gal jet) | `src/hedge/run_baseline.py` | Tanishk |
+| `results/effectiveness_in_sample.csv` | in-sample h* and share of variance removed by h* and by 1:1, quoted vs roll-adjusted vs roll days dropped, 1994 to 2024; average, low and high over start days | `src/hedge/run_effectiveness.py` | Tanishk |
+| `results/effectiveness_out_of_sample.csv` | out-of-sample share of variance removed by 1:1 and h*, same three series, 10- and 3-year windows; average, low and high over start days; 95% bootstrap intervals | `src/hedge/run_effectiveness.py` | Tanishk |
+| `figures/effectiveness.png` | out-of-sample variance removed (%), ten-year window, the three series side by side | `src/hedge/run_effectiveness.py` | Tanishk |
+| `results/regime_in_sample.csv` | h*, s.e., R squared in the low, middle and high third of the convenience yield, 1994 to 2024 (descriptive) | `src/hedge/run_regimes.py` | Tanishk |
+| `results/regime_out_of_sample.csv` | out-of-sample variance removed by 1:1, static h* and regime h*, ten-year window; regime minus static with 95% bootstrap interval | `src/hedge/run_regimes.py` | Tanishk |
+| `figures/regime_hedge_ratios.png` | h* by third of the convenience yield, roll-adjusted HO, two standard errors (gal HO per gal jet) | `src/hedge/run_regimes.py` | Tanishk |
