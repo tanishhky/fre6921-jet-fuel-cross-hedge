@@ -1,0 +1,13 @@
+year,strategy,futures_column,quarters,mean_hedge_ratio,max_contracts,fuel_bill_usd_million,worst_cash_call_usd_million,max_initial_margin_usd_million
+2008,no hedge,ho_adj,4,0.0,0,571.15,0.0,0.0
+2008,one-to-one,ho_adj,4,1.0,1190,633.53,91.36,16.07
+2008,minimum variance,ho_adj,4,0.8247,1034,627.74,79.39,13.96
+2020,no hedge,ho_adj,4,0.0,0,204.75,0.0,0.0
+2020,one-to-one,ho_adj,4,1.0,1190,242.89,52.88,7.85
+2020,minimum variance,ho_adj,4,1.0667,1291,242.93,53.99,8.02
+2022,no hedge,ho_adj,4,0.0,0,722.15,0.0,0.0
+2022,one-to-one,ho_adj,4,1.0,1190,558.86,28.89,22.25
+2022,minimum variance,ho_adj,4,0.9266,1312,551.52,23.11,24.53
+2026,no hedge,ho,4,0.0,0,742.35,0.0,0.0
+2026,one-to-one,ho,4,1.0,1190,660.63,65.53,14.54
+2026,minimum variance,ho,4,1.0119,1232,660.14,67.84,15.05
