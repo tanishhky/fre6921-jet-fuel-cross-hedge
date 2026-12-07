@@ -52,5 +52,17 @@ def test_roll_adjusted_changes(daily):
     off_roll = c12["f1"].diff()
     assert np.allclose(adj.diff()[roll], on_roll[roll])
     assert np.allclose(adj.diff()[~roll].iloc[1:], off_roll[~roll].iloc[1:])
-    a = daily["ho_adj"].dropna()
-    assert np.allclose(a, adj.reindex(a.index))
+    common = daily["ho_adj"].dropna().index.intersection(adj.index)
+    assert np.allclose(daily.loc[common, "ho_adj"], adj[common])
+
+
+@needs_data
+def test_ho_adj_filled_and_moves_with_ho_except_on_rolls(daily):
+    """Inside the EIA contract 2 span, ho_adj has a value on every row, there is one roll gap per month,
+    and the daily change in ho_adj is the change in ho minus that day's roll gap."""
+    span = daily.loc["1994-02-08":"2024-04-05"]
+    assert span["ho_adj"].notna().all()
+    assert span["roll_gap"].count() == 362
+    assert (span["roll_gap"].notna() == span["roll_day"]).all()
+    expected = span["ho"].diff() - span["roll_gap"].fillna(0)
+    assert np.allclose(span["ho_adj"].diff().iloc[1:], expected.iloc[1:])

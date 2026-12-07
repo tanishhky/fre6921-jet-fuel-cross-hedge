@@ -74,6 +74,22 @@ def roll_adjust(f1: pd.Series, f2: pd.Series, roll_day: pd.Series) -> pd.Series:
     return f1 - total
 
 
+def roll_to_daily(daily: pd.DataFrame, gaps: pd.Series, start, end) -> tuple[pd.Series, pd.Series]:
+    """Move each month's roll gap onto that month's first row of the daily file and back-adjust ho with it.
+
+    The gap itself is measured on the EIA contract 1 and 2 dates, but the first trading day of a month is
+    not always in the jet series or in the contract 2 series, so the gap is matched by month, not by date.
+    Between start and end this leaves ho_adj with no blanks, and the change in ho_adj is the change in ho
+    minus roll_gap on every row.
+    """
+    span = (daily.index >= start) & (daily.index <= end)
+    by_month = pd.Series(gaps.to_numpy(), index=gaps.index.to_period("M"))
+    gap = pd.Series(by_month.reindex(daily.index.to_period("M")).to_numpy(), index=daily.index)
+    gap = gap.where(daily["roll_day"] & span)
+    ho_adj = (daily["ho"] - gap.fillna(0).cumsum()).where(span)
+    return gap, ho_adj
+
+
 # ---------- build ----------
 
 def build() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -86,15 +102,13 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     c12 = pd.concat([f1, f2], axis=1, join="inner").dropna()
     c12.columns = ["f1", "f2"]
     roll = roll_flags(c12.index)
-    roll_gap = (c12["f2"].shift(1) - c12["f1"].shift(1)).where(roll)
-    ho_adj = roll_adjust(c12["f1"], c12["f2"], roll)
+    roll_gap = (c12["f2"].shift(1) - c12["f1"].shift(1))[roll]    # one gap per month, 362 in all
 
     daily = pd.concat([raw["jet"].rename("jet"), ho.rename("ho"), ho_source.rename("ho_source")],
                       axis=1, join="inner").dropna()
     daily = daily[daily.index.day_of_week < 5].loc[:SAMPLE_END]
     daily["roll_day"] = roll_flags(daily.index)
-    daily["roll_gap"] = roll_gap.reindex(daily.index)
-    daily["ho_adj"] = ho_adj.reindex(daily.index)
+    daily["roll_gap"], daily["ho_adj"] = roll_to_daily(daily, roll_gap, c12.index[0], c12.index[-1])
     daily["post2013"] = daily.index >= ULSD_START
 
     curve = pd.concat([f1.rename("f1"), f2.rename("f2"), f4.rename("f4"), raw["tbill"].rename("tbill")],
