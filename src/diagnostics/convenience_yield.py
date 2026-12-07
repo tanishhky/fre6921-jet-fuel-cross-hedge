@@ -34,7 +34,7 @@ SUPPLIED = "WDIUPUS2"    # U.S. distillate product supplied, thousand barrels pe
 STORAGE = (0.0, 0.05, 0.10)   # u, storage cost per year as a fraction of price
 
 
-# ---------- loading (scaffold) ----------
+# ---------- loading ----------
 
 def eia_weekly(sid: str) -> pd.Series:
     req = urllib.request.Request(EIA_WEEKLY.format(sid), headers={"User-Agent": "Mozilla/5.0"})
@@ -49,7 +49,7 @@ def load_curve() -> pd.DataFrame:
     return pd.read_csv(CURVE, index_col="date", parse_dates=True)
 
 
-# ---------- [I WRITE] ----------
+# ---------- convenience yield and Working curve ----------
 
 def expiry_dates(date):
     t1 = date + pd.offsets.BMonthEnd(0)
@@ -84,7 +84,7 @@ def fit_working_curve(I, y):
     return {"a": a, "b": b, "c": c, "R squared": r2, "number of weeks": len(y)}
 
 
-# ---------- plots (scaffold) ----------
+# ---------- plots ----------
 
 def plot_yield(y: pd.Series, path) -> None:
     fig, ax = plt.subplots(figsize=(10, 4))
@@ -117,7 +117,7 @@ def plot_working_curve(I: pd.Series, y: pd.Series, fit: dict, path) -> None:
     plt.close(fig)
 
 
-# ---------- run (scaffold) ----------
+# ---------- run ----------
 
 def main() -> None:
     cv = load_curve()

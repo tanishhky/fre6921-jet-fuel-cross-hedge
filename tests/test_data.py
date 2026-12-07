@@ -42,7 +42,7 @@ def test_roll_flags_unchanged_when_later_rows_added():
 
 @needs_data
 def test_roll_adjusted_changes(daily):
-    """[I WRITE] On every roll day, the change in ho_adj equals contract 1 today minus contract 2 yesterday.
+    """On every roll day, the change in ho_adj equals contract 1 today minus contract 2 yesterday.
     On every other day it equals the change in contract 1."""
     c12 = pd.concat([raw(HO1), raw(HO2)], axis=1, join="inner").dropna()
     c12.columns = ["f1", "f2"]

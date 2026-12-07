@@ -17,7 +17,7 @@ from src.hedge import estimate_hedge_ratio
 RESULTS = ROOT / "results"
 
 
-# ---------- [I WRITE] ----------
+# ---------- post-2013 hedge ratios ----------
 
 def post2013_hedge_ratios(daily: pd.DataFrame) -> pd.DataFrame:
     p = daily[daily["post2013"]]
@@ -33,7 +33,7 @@ def post2013_hedge_ratios(daily: pd.DataFrame) -> pd.DataFrame:
     return table
 
 
-# ---------- run (scaffold) ----------
+# ---------- run ----------
 
 def main() -> None:
     table = post2013_hedge_ratios(load_prices())

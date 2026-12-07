@@ -25,7 +25,7 @@ FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 TBILL = "DTB3"                                 # 13-week bill, percent, discount basis
 
 
-# ---------- downloads (scaffold) ----------
+# ---------- downloads ----------
 
 def fred_series(sid: str) -> pd.Series:
     req = urllib.request.Request(FRED.format(sid), headers={"User-Agent": "Mozilla/5.0"})
@@ -57,7 +57,7 @@ def load_raw() -> dict[str, pd.Series]:
         "tbill": cached(TBILL, lambda: fred_series(TBILL)),
     }
 
-# ---------- [I WRITE] ----------
+# ---------- roll calendar and adjustment ----------
 
 def roll_flags(index: pd.DatetimeIndex) -> pd.Series:
     """True on the first trading day of each calendar month; False on the first row."""
@@ -117,7 +117,7 @@ def build() -> tuple[pd.DataFrame, pd.DataFrame]:
     return daily, curve
 
 
-# ---------- output (scaffold) ----------
+# ---------- output ----------
 
 def write(daily: pd.DataFrame, curve: pd.DataFrame) -> None:
     for df, path in ((daily, PRICES), (curve, CURVE)):

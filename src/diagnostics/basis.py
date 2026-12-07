@@ -21,7 +21,7 @@ FIGURES = ROOT / "figures"
 LAGS = (1, 5, 21, 63)   # trading days
 
 
-# ---------- loading (scaffold) ----------
+# ---------- loading ----------
 
 def eia_contracts() -> pd.DataFrame:
     """EIA HO contracts 1 and 2 ($/gal) on the dates where both exist, from the data/raw cache."""
@@ -31,7 +31,7 @@ def eia_contracts() -> pd.DataFrame:
     return c12
 
 
-# ---------- [I WRITE] ----------
+# ---------- basis and roll tables ----------
 
 def basis(daily):
     return daily["jet"] - daily["ho"]
@@ -64,7 +64,7 @@ def roll_gaps_by_year(c12):
     table.index.name = "year"
     return table
 
-# ---------- plot (scaffold) ----------
+# ---------- plot ----------
 
 def plot_basis(b: pd.Series, path) -> None:
     fig, ax = plt.subplots(figsize=(10, 4))
@@ -81,7 +81,7 @@ def plot_basis(b: pd.Series, path) -> None:
     plt.close(fig)
 
 
-# ---------- run (scaffold) ----------
+# ---------- run ----------
 
 def main() -> None:
     daily = load_prices()
